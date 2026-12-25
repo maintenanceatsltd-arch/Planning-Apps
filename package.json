@@ -1,0 +1,21 @@
+{
+  "name": "ats-apparels-erp",
+  "version": "1.0.0",
+  "description": "ATS Apparels Machine & Maintenance App",
+  "main": "main.js",
+  "scripts": {
+    "build-win": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.atsapparels.erp",
+    "productName": "ATS ERP",
+    "win": {
+      "icon": "icon.png",
+      "target": "portable"
+    }
+  }
+}
