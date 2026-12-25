@@ -6,7 +6,7 @@ on:
     branches: [ main ]
 
 jobs:
-  # ১. Windows 64-bit EXE তৈরির কাজ
+  # ১. Windows 64-bit EXE তৈরির কাজ (এটি ইতিমধ্যে সফল হয়েছে)
   build-windows-exe:
     runs-on: windows-latest
     steps:
@@ -29,7 +29,7 @@ jobs:
           name: ATS-ERP-Windows-EXE
           path: dist/*.exe
 
-  # ২. Android APK তৈরির কাজ
+  # ২. Android APK তৈরির কাজ (ফিক্স করা হয়েছে)
   build-android-apk:
     runs-on: ubuntu-latest
     steps:
@@ -41,17 +41,22 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Setup Java 17
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Create Web Wrapper & Capacitor Project
+      - name: Create Clean Android Project & Build APK
         run: |
+          # আলাদা ফোল্ডারে ক্লিন প্রজেক্ট তৈরি যাতে Electron এর সাথে কনফ্লিক্ট না হয়
+          mkdir android-build
+          cp icon.png android-build/icon.png
+          cd android-build
+
           mkdir www
           cat << 'EOF' > www/index.html
           <!DOCTYPE html>
@@ -60,7 +65,7 @@ jobs:
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <script>
-              window.location.replace("https://script.google.com/macros/s/AKfycbyw8D_uJdZDuEAhQd5I3jnLo-zZap4dfrTrkfd9VblwHXFinbGDEGW9M-JRJz_g83o/exec");
+              window.location.replace("https://google.com");
             </script>
           </head>
           <body style="background:#ffffff; display:flex; justify-content:center; align-items:center; height:100vh; font-family:sans-serif;">
@@ -70,16 +75,18 @@ jobs:
           EOF
 
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets
           npx cap init "ATS ERP" "com.atsapparels.erp" --web-dir=www
           npx cap add android
 
-          # আপনার icon.png ছবিটিকে অ্যাপের আইকন হিসেবে সেট করা
+          # আইকন সেট করা
           mkdir assets
-          cp icon.png assets/icon.png
+          cp icon.png assets/icon-only.png
+          cp icon.png assets/icon-foreground.png
+          cp icon.png assets/icon-background.png
           npx capacitor-assets generate --android
 
-          # AndroidManifest.xml এ ইন্টারনেট পারমিশন নিশ্চিত করা
+          # APK বিল্ড করা
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -88,4 +95,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ATS-ERP-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android-build/android/app/build/outputs/apk/debug/app-debug.apk
