@@ -29,7 +29,7 @@ jobs:
           name: ATS-ERP-Windows-EXE
           path: dist/*.exe
 
-  # ২. Android APK তৈরির কাজ (Setup Android SDK বাদ দিয়ে ফিক্স করা হয়েছে)
+  # ২. Android APK তৈরির কাজ
   build-android-apk:
     runs-on: ubuntu-latest
     steps:
@@ -50,7 +50,12 @@ jobs:
       - name: Create Clean Android Project & Build APK
         run: |
           mkdir android-build
-          cp icon.png android-build/icon.png
+          # রিপোজিটরিতে থাকা যেকোনো .png বা .jpg ফাইল খুঁজে icon.png নামে কপি করা
+          ICON_FILE=$(find . -maxdepth 1 -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) | head -n 1)
+          if [ -n "$ICON_FILE" ]; then
+            cp "$ICON_FILE" android-build/icon.png
+          fi
+          
           cd android-build
 
           mkdir www
@@ -75,12 +80,14 @@ jobs:
           npx cap init "ATS ERP" "com.atsapparels.erp" --web-dir=www
           npx cap add android
 
-          # আইকন সেট করা
-          mkdir assets
-          cp icon.png assets/icon-only.png
-          cp icon.png assets/icon-foreground.png
-          cp icon.png assets/icon-background.png
-          npx capacitor-assets generate --android
+          # আইকন ফাইল থাকলে তা সেট করা
+          if [ -f "icon.png" ]; then
+            mkdir assets
+            cp icon.png assets/icon-only.png
+            cp icon.png assets/icon-foreground.png
+            cp icon.png assets/icon-background.png
+            npx capacitor-assets generate --android
+          fi
 
           # APK বিল্ড করা
           cd android
