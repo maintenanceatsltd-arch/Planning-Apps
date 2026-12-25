@@ -6,7 +6,7 @@ on:
     branches: [ main ]
 
 jobs:
-  # ১. Windows 64-bit EXE তৈরির কাজ (এটি ইতিমধ্যে সফল হয়েছে)
+  # ১. Windows 64-bit EXE তৈরির কাজ
   build-windows-exe:
     runs-on: windows-latest
     steps:
@@ -29,7 +29,7 @@ jobs:
           name: ATS-ERP-Windows-EXE
           path: dist/*.exe
 
-  # ২. Android APK তৈরির কাজ (ফিক্স করা হয়েছে)
+  # ২. Android APK তৈরির কাজ (Setup Android SDK বাদ দিয়ে ফিক্স করা হয়েছে)
   build-android-apk:
     runs-on: ubuntu-latest
     steps:
@@ -41,18 +41,14 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Setup Java 21
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+          java-version: '17'
 
       - name: Create Clean Android Project & Build APK
         run: |
-          # আলাদা ফোল্ডারে ক্লিন প্রজেক্ট তৈরি যাতে Electron এর সাথে কনফ্লিক্ট না হয়
           mkdir android-build
           cp icon.png android-build/icon.png
           cd android-build
