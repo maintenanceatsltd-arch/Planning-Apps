@@ -48,7 +48,7 @@ jobs:
           name: ATS-ERP-Windows-Installer
           path: dist/*.exe
 
-  # ২. Android মোবাইলের জন্য ইনস্টলযোগ্য APK (ব্রাউজার ছাড়া সরাসরি অ্যাপে ওপেন হবে)
+  # ২. Android মোবাইলের জন্য ইনস্টলযোগ্য APK (গুগল ব্যানার হাইড করা)
   build-android-apk:
     runs-on: ubuntu-latest
     steps:
@@ -93,10 +93,27 @@ jobs:
           <html>
           <head>
             <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+            <style>
+              * { margin: 0; padding: 0; box-sizing: border-box; }
+              html, body {
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+                background: #ffffff;
+              }
+              iframe {
+                position: absolute;
+                top: -38px;
+                left: 0;
+                width: 100%;
+                height: calc(100% + 38px);
+                border: none;
+              }
+            </style>
           </head>
-          <body style="background:#ffffff; display:flex; justify-content:center; align-items:center; height:100vh; font-family:sans-serif;">
-            <p>Loading ATS ERP...</p>
+          <body>
+            <iframe src="https://script.google.com/macros/s/AKfycbyw8D_uJdZDuEAhQd5I3jnLo-zZap4dfrTrkfd9VblwHXFinbGDEGW9M-JRJz_g83o/exec" allow="camera; microphone; geolocation"></iframe>
           </body>
           </html>
           EOF
@@ -105,20 +122,17 @@ jobs:
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets
           npx cap init "ATS ERP" "com.atsapparels.erp" --web-dir=www
 
-          # ব্রাউজার ছাড়া সরাসরি অ্যাপের ভেতরেই ওপেন করার সেটিংস
           cat << 'EOF' > capacitor.config.json
           {
             "appId": "com.atsapparels.erp",
             "appName": "ATS ERP",
             "webDir": "www",
             "server": {
-              "url": "https://script.google.com/macros/s/AKfycbyw8D_uJdZDuEAhQd5I3jnLo-zZap4dfrTrkfd9VblwHXFinbGDEGW9M-JRJz_g83o/exec",
               "cleartext": true,
               "allowNavigation": [
                 "script.google.com",
                 "*.google.com",
-                "*.googleusercontent.com",
-                "https://google.com"
+                "*.googleusercontent.com"
               ]
             }
           }
