@@ -40,7 +40,7 @@ jobs:
       - name: Install dependencies and Build EXE
         run: |
           npm install
-          npx electron-builder --win nsis
+          npx electron-builder --win nsis --publish never
 
       - name: Upload Windows Installer EXE
         uses: actions/upload-artifact@v4
