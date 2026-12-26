@@ -18,18 +18,29 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Ensure Icon Exists
+      - name: Setup Python & Prepare 512x512 Square Icon
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Resize Icon for Windows Installer
         shell: bash
         run: |
-          ICON_FILE=$(find . -maxdepth 1 -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) | head -n 1)
-          if [ -n "$ICON_FILE" ] && [ "$ICON_FILE" != "./icon.png" ]; then
-            cp "$ICON_FILE" icon.png
-          fi
+          pip install pillow
+          python -c "
+          import glob
+          from PIL import Image
+          files = [f for f in glob.glob('*.*') if f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp'))]
+          if files:
+              img = Image.open(files[0]).convert('RGBA')
+              img = img.resize((512, 512), Image.Resampling.LANCZOS)
+              img.save('icon.png', 'PNG')
+          "
 
       - name: Install dependencies and Build EXE
         run: |
           npm install
-          npm run build-win
+          npx electron-builder --win nsis
 
       - name: Upload Windows Installer EXE
         uses: actions/upload-artifact@v4
@@ -55,13 +66,24 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup Python & Prepare Icon
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Create Clean Android Project & Build APK
         run: |
           mkdir android-build
-          ICON_FILE=$(find . -maxdepth 1 -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) | head -n 1)
-          if [ -n "$ICON_FILE" ]; then
-            cp "$ICON_FILE" android-build/icon.png
-          fi
+          pip install pillow
+          python3 -c "
+          import glob
+          from PIL import Image
+          files = [f for f in glob.glob('*.*') if f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp'))]
+          if files:
+              img = Image.open(files[0]).convert('RGBA')
+              img = img.resize((1024, 1024), Image.Resampling.LANCZOS)
+              img.save('android-build/icon.png', 'PNG')
+          "
           
           cd android-build
 
@@ -73,7 +95,7 @@ jobs:
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <script>
-              window.location.replace("https://script.google.com/macros/s/AKfycbyw8D_uJdZDuEAhQd5I3jnLo-zZap4dfrTrkfd9VblwHXFinbGDEGW9M-JRJz_g83o/exec");
+              window.location.replace("https://google.com");
             </script>
           </head>
           <body style="background:#ffffff; display:flex; justify-content:center; align-items:center; height:100vh; font-family:sans-serif;">
@@ -87,7 +109,6 @@ jobs:
           npx cap init "ATS ERP" "com.atsapparels.erp" --web-dir=www
           npx cap add android
 
-          # অ্যাপের আইকন সেট করা
           if [ -f "icon.png" ]; then
             mkdir assets
             cp icon.png assets/icon-only.png
@@ -96,7 +117,6 @@ jobs:
             npx capacitor-assets generate --android
           fi
 
-          # APK বিল্ড করা
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
