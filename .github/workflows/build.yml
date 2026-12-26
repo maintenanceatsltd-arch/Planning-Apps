@@ -48,7 +48,7 @@ jobs:
           name: ATS-ERP-Windows-Installer
           path: dist/*.exe
 
-  # ২. Android মোবাইলের জন্য ইনস্টলযোগ্য APK তৈরির কাজ
+  # ২. Android মোবাইলের জন্য ইনস্টলযোগ্য APK তৈরির কাজ (সঠিক লিংকসহ)
   build-android-apk:
     runs-on: ubuntu-latest
     steps:
@@ -95,7 +95,7 @@ jobs:
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <script>
-              window.location.replace("https://google.com");
+              window.location.replace("https://script.google.com/macros/s/AKfycbyw8D_uJdZDuEAhQd5I3jnLo-zZap4dfrTrkfd9VblwHXFinbGDEGW9M-JRJz_g83o/exec");
             </script>
           </head>
           <body style="background:#ffffff; display:flex; justify-content:center; align-items:center; height:100vh; font-family:sans-serif;">
