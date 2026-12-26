@@ -12,8 +12,18 @@ function createWindow() {
     }
   });
 
-  // আপনার দেওয়া Google Apps Script URL
   win.loadURL('https://script.google.com/macros/s/AKfycbyw8D_uJdZDuEAhQd5I3jnLo-zZap4dfrTrkfd9VblwHXFinbGDEGW9M-JRJz_g83o/exec');
+
+  // পেজ লোড হলেই উপরের Google Apps Script সতর্কবার্তা ব্যানারটি হাইড করার কোড
+  win.webContents.on('did-finish-load', () => {
+    win.webContents.insertCSS(`
+      body {
+        margin-top: -38px !important;
+        height: calc(100vh + 38px) !important;
+        overflow: hidden !important;
+      }
+    `);
+  });
 }
 
 app.whenReady().then(createWindow);
