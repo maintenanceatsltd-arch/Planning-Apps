@@ -1,4 +1,4 @@
-name: Build Windows EXE and Android APK
+name: Build Installable Windows EXE and Android APK
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
     branches: [ main ]
 
 jobs:
-  # ১. Windows 64-bit EXE তৈরির কাজ
+  # ১. Windows 64-bit ইনস্টলযোগ্য EXE তৈরির কাজ
   build-windows-exe:
     runs-on: windows-latest
     steps:
@@ -18,18 +18,26 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Ensure Icon Exists
+        shell: bash
+        run: |
+          ICON_FILE=$(find . -maxdepth 1 -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) | head -n 1)
+          if [ -n "$ICON_FILE" ] && [ "$ICON_FILE" != "./icon.png" ]; then
+            cp "$ICON_FILE" icon.png
+          fi
+
       - name: Install dependencies and Build EXE
         run: |
           npm install
           npm run build-win
 
-      - name: Upload Windows EXE
+      - name: Upload Windows Installer EXE
         uses: actions/upload-artifact@v4
         with:
-          name: ATS-ERP-Windows-EXE
+          name: ATS-ERP-Windows-Installer
           path: dist/*.exe
 
-  # ২. Android APK তৈরির কাজ
+  # ২. Android মোবাইলের জন্য ইনস্টলযোগ্য APK তৈরির কাজ
   build-android-apk:
     runs-on: ubuntu-latest
     steps:
@@ -50,7 +58,6 @@ jobs:
       - name: Create Clean Android Project & Build APK
         run: |
           mkdir android-build
-          # রিপোজিটরিতে থাকা যেকোনো .png বা .jpg ফাইল খুঁজে icon.png নামে কপি করা
           ICON_FILE=$(find . -maxdepth 1 -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) | head -n 1)
           if [ -n "$ICON_FILE" ]; then
             cp "$ICON_FILE" android-build/icon.png
@@ -66,7 +73,7 @@ jobs:
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <script>
-              window.location.replace("https://google.com");
+              window.location.replace("https://script.google.com/macros/s/AKfycbyw8D_uJdZDuEAhQd5I3jnLo-zZap4dfrTrkfd9VblwHXFinbGDEGW9M-JRJz_g83o/exec");
             </script>
           </head>
           <body style="background:#ffffff; display:flex; justify-content:center; align-items:center; height:100vh; font-family:sans-serif;">
@@ -80,7 +87,7 @@ jobs:
           npx cap init "ATS ERP" "com.atsapparels.erp" --web-dir=www
           npx cap add android
 
-          # আইকন ফাইল থাকলে তা সেট করা
+          # অ্যাপের আইকন সেট করা
           if [ -f "icon.png" ]; then
             mkdir assets
             cp icon.png assets/icon-only.png
